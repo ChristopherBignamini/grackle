@@ -158,7 +158,7 @@ void calc_tdust_1d(double* tdust, const double* tgas, const double* nh,
   const solve_eqn::FDiffNewtonParams newton_params{.maxiter = itmax,
                                                    .perturb_init = 1.e-3,
                                                    .perturb_min = 1.e-10,
-                                                   .tol = 1.e-5};
+                                                   .tol = 1.e-10};
 
   std::vector<double> sol(buf_len);
   // holds dust temperature guess for the current root-finding iteration

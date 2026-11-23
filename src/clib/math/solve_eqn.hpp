@@ -194,8 +194,8 @@ struct FDiffNewtonParams {
 
   /// @brief convergence tolerance
   ///
-  /// This is a somewhat atypical definition for tolerance. A guess ``x`` is
-  /// considered converged if ``|f(x)| < |tol*f(x*(1+perturb))|``
+  /// A guess ``x`` is considered converged when the newton step that it
+  /// produces satisfies ``|f(x)/slope| <= tol*|x_new|``
   double tol;
 };
 
@@ -280,7 +280,8 @@ static EqnSolveRslt unchecked_posdomain_fdiff_newton(
 
         double x_old = x[i];
         // note: next line is erroneous if fplus_val - f_vals is exactly 0
-        x[i] = std::fmin(x[i] - (f_vals[i] / slope), max_x);
+        double step = f_vals[i] / slope;
+        x[i] = std::fmin(x[i] - step, max_x);
 
         // try to ensure next x_plus is closer to x than x_old
         pert[i] = fclamp(0.5 * std::fabs(x[i] - x_old) / x[i],
@@ -290,7 +291,7 @@ static EqnSolveRslt unchecked_posdomain_fdiff_newton(
           solvemask[i] = SolveStatus::SKIP_SOLVE;
           n_to_solve--;
           any_giveups = true;
-        } else if (std::fabs(f_vals[i]) < std::fabs(fplus_val * param.tol)) {
+        } else if (std::fabs(step) <= param.tol * std::fabs(x[i])) {
           solvemask[i] = SolveStatus::CONVERGED;
           n_to_solve--;
         }
